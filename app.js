@@ -58,6 +58,9 @@
   };
 
   let state = loadState();
+  // Future balance-date selections are a session choice; start each page visit on today.
+  state.viewDate = "";
+  state.viewDateSelected = false;
   let lastLiveDate = dateString(new Date());
   let calendarMonth = null;
   let calendarSelectedDate = "";
@@ -584,7 +587,7 @@
       if (currentStd >= STANDARD_CAP_MIN) warnings.push("Standard PTO is at the 160h balance cap; additional accrual may not increase the available balance.");
       if (currentFlex > FLEX_CAP_MIN) warnings.push("Flexible PTO is above the 108h rollover cap; excess will not roll over.");
       $("view-date-note").textContent = configured && current && current.periods
-        ? `${current.periods} completed ${state.payFrequency} pay period${current.periods === 1 ? "" : "s"} since ${formatDate(state.balanceAsOf)}.`
+        ? `${current.periods} completed ${state.payFrequency} pay period${current.periods === 1 ? "" : "s"} through ${todayLabel}.`
         : "";
       $("policy-warning").innerHTML = warnings.length
         ? warnings.map(message => `<div class="notice${message.includes("Not enough") ? " error" : ""}">${message}</div>`).join("")
