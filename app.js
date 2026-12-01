@@ -586,9 +586,7 @@
       if (availableStd < 0 || availableFlex < 0) warnings.push("Not enough PTO after planned time off.");
       if (currentStd >= STANDARD_CAP_MIN) warnings.push("Standard PTO is at the 160h balance cap; additional accrual may not increase the available balance.");
       if (currentFlex > FLEX_CAP_MIN) warnings.push("Flexible PTO is above the 108h rollover cap; excess will not roll over.");
-      $("view-date-note").textContent = configured && current && current.periods
-        ? `${current.periods} completed ${state.payFrequency} pay period${current.periods === 1 ? "" : "s"} through ${todayLabel}.`
-        : "";
+      $("view-date-note").textContent = "";
       $("policy-warning").innerHTML = warnings.length
         ? warnings.map(message => `<div class="notice${message.includes("Not enough") ? " error" : ""}">${message}</div>`).join("")
         : `<div class="notice info">Balance is calculated from your saved starting balance date and completed pay periods.</div>`;
@@ -642,7 +640,8 @@
     $("flex-progress").style.width = `${percent}%`;
     $("flex-progress").classList.toggle("amber", percent > 90);
     $("flex-cap-label").textContent = `${Math.round(percent)}% of 108h rollover cap`;
-    $("view-date-note").textContent = `${result.periods} completed ${state.payFrequency} pay period${result.periods === 1 ? "" : "s"} since ${formatDate(state.balanceAsOf)}.`;
+    const futurePeriods = accrualDates(today, target).length;
+    $("view-date-note").textContent = `${futurePeriods} completed ${state.payFrequency} pay period${futurePeriods === 1 ? "" : "s"} since ${todayLabel}.`;
     if (result.std < 0 || result.flex < 0) warnings.push("Not enough PTO for the logged usage.");
     if (result.std >= STANDARD_CAP_MIN) warnings.push("Standard PTO is at the 160h balance cap; additional accrual may not increase the available balance.");
     if (result.flex > FLEX_CAP_MIN) warnings.push("Flexible PTO is above the 108h rollover cap; excess will not roll over.");
